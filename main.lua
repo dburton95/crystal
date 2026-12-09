@@ -3,6 +3,7 @@ return function(mod)
   local girlMode = require("mods.crystal.girlMode")
   local nbMode = require("mods.crystal.nbMode")
   local lens = require("mods.crystal.lens")
+  local scanMods = require("mods.crystal.scanMods")
 
   local cfg = kris.init(mod)
 
