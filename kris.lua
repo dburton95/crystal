@@ -78,7 +78,7 @@ function kris.init(mod)
     local info = mod.assets:info(SPRITES_DIR .. "/" .. key)
     if info and info.type == "directory" then
       local meta = readMeta(key)
-      local label = meta.label or key:upper()
+      local label = meta.packLabel or key:upper()
       local character = (type(meta.character) == "string" and meta.character ~= "")
         and meta.character or label
 

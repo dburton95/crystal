@@ -10,6 +10,37 @@ local function getPackInfo(mod, modpack)
     return {}
 end
 
+local function buildAssetPaths(mod, modpack)
+    local assetNames = {
+        "backSprite",
+        "frontSprite",
+        "player",
+        "bike",
+        "fishFront",
+        "fishBack",
+        "fishSide"
+    }
+    local assetPaths = {}
+    for _, asset in ipairs(assetNames) do
+        local colorModes = {"dmg", "fullColor"}
+        if modpack.meta[asset] then
+            assetPaths[asset] = {}
+            for _, mode in ipairs(colorModes) do
+                if modpack.meta[asset][mode] then
+                    local assetPath = modpack.path .. "/" .. modpack.meta[asset][mode]
+                    if mod.assets:info(assetPath) then
+                        assetPaths[asset][mode] = assetPath
+                    end
+                end
+            end
+            if next(assetPaths[asset]) == nil then
+                assetPaths[asset] = nil
+            end
+        end
+    end
+    return assetPaths
+end
+
 
 function scanMods.getPacks(mod, path)
     local modpacks = {}
@@ -21,6 +52,8 @@ function scanMods.getPacks(mod, path)
             table.insert(modpacks, tableEntry)
             local meta = getPackInfo(mod, tableEntry)
             tableEntry.meta = meta
+            local assetPaths = buildAssetPaths(mod, tableEntry)
+            tableEntry.assets= assetPaths
         end
     end
     return modpacks
