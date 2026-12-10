@@ -24,17 +24,25 @@ local function buildAssetPaths(mod, modpack)
     for _, asset in ipairs(assetNames) do
         local colorModes = {"dmg", "fullColor"}
         if modpack.meta[asset] then
-            assetPaths[asset] = {}
+            local slot = {}
+            assetPaths[asset] = slot
             for _, mode in ipairs(colorModes) do
                 if modpack.meta[asset][mode] then
                     local assetPath = modpack.path .. "/" .. modpack.meta[asset][mode]
                     if mod.assets:info(assetPath) then
-                        assetPaths[asset][mode] = assetPath
+                        slot[mode] = {path = assetPath, trueColor = mode == "fullColor"}
                     end
                 end
             end
-            if next(assetPaths[asset]) == nil then
+            if next(slot) == nil then
                 assetPaths[asset] = nil
+            else
+                if not slot.dmg then
+                    slot.dmg = slot.fullColor
+                end
+                if not slot.fullColor then
+                    slot.fullColor = slot.dmg
+                end
             end
         end
     end

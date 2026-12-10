@@ -23,8 +23,8 @@ return function(mod)
   for _, pack in ipairs(modpacks) do
     print(pack.name)
     for slotName, slot in pairs(pack.assets) do
-      for mode, path in pairs(slot) do
-        print("  ", slotName, mode, path)
+      for mode, variant in pairs(slot) do
+        print("  ", slotName, mode, variant.path, variant.trueColor)
       end
     end
   end

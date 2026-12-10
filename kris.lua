@@ -7,6 +7,7 @@ function kris.init(mod)
 
   local PaletteFX = require("src.render.PaletteFX")
   -- meta.json is read with the mod's own reader, so no network permission. -Elvie
+  local scanMods = require("mods.crystal.scanMods")
   local Json = require("mods.crystal.json")
   local originalSpriteObp = PaletteFX.spriteObp
   local advancedPack = assert(PaletteFX.gbcPack())
