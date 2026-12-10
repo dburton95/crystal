@@ -7,33 +7,11 @@ function kris.init(mod)
 
   local PaletteFX = require("src.render.PaletteFX")
   local scanMods = require("mods.crystal.scanMods")
-  -- meta.json is read with the mod's own reader, so no network permission. -Elvie
-  local Json = require("mods.crystal.json")
   local originalSpriteObp = PaletteFX.spriteObp
-  local advancedPack = assert(PaletteFX.gbcPack())
 
   -- Sprite variant discovery
   -- ----------------------------------
   local SPRITES_DIR = "assets/sprites"
-
-  local function readMeta(key)
-    if not key then return {} end
-    local metaPath = SPRITES_DIR .. "/" .. key .. "/meta.json"
-    if mod.assets:info(metaPath) then
-      local ok, decoded = pcall(Json.decode, mod:read(metaPath))
-      if ok and type(decoded) == "table" then return decoded end
-    end
-    return {}
-  end
-
-  local function fileVariant(key, name, trueColor)
-    if not key then return nil end
-    local rel = SPRITES_DIR .. "/" .. key .. "/" .. name
-    if mod.assets:info(rel) then
-      return { path = rel, trueColor = trueColor }
-    end
-    return nil
-  end
 
   local function byLabel(a, b)
     return a.label < b.label
@@ -105,39 +83,6 @@ function kris.init(mod)
   for _, pack in ipairs(scanMods.getPacks(mod, SPRITES_DIR)) do
     addPack(pack)
   end
-
-  --[[
-
-  -- Old loop. Commented for now while debuggin new loop. -dgray
-
-  for _, key in ipairs(mod.assets:list(SPRITES_DIR)) do
-    local info = mod.assets:info(SPRITES_DIR .. "/" .. key)
-    if info and info.type == "directory" then
-      local meta = readMeta(key)
-      local label = meta.packLabel or key:upper()
-      local character = (type(meta.character) == "string" and meta.character ~= "")
-        and meta.character or label
-
-      local back = fileVariant(key, "back.png", false)
-      local backColor = fileVariant(key, "backColor.png", true)
-      local front = fileVariant(key, "front.png", false)
-      local frontColor = fileVariant(key, "frontColor.png", true)
-
-      if back or backColor then
-        battleSpriteVariants[key] = { dmg = back or backColor, fullColor = backColor or back }
-        local entry = { label = label, key = key }
-        table.insert(battleChoices, entry)
-        addToCharacter(battleFoldersByCharacter, character, entry)
-      end
-      if front or frontColor then
-        frontSpriteVariants[key] = { dmg = front or frontColor, fullColor = frontColor or front }
-        local entry = { label = label, key = key }
-        table.insert(frontChoices, entry)
-        addToCharacter(frontFoldersByCharacter, character, entry)
-      end
-    end
-  end
-  --]]
 
   local function sanitizeKey(s)
     return (s:gsub("%W", "_"))
