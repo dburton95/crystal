@@ -1073,7 +1073,9 @@ function kris.init(mod)
     for _, key in ipairs(chain) do
       local v = variants[key] and variants[key].fullColor
       pic = pic or (v and mod.assets:path(v.path))
-      local w = fileVariant(key, "overworldWalk.png", false)
+      local pack = packs[key]
+      local slot = pack and pack.assets.player
+      local w = slot and slot.dmg
       walk = walk or (w and mod.assets:path(w.path))
     end
     if rival then
