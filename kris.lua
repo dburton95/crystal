@@ -6,8 +6,8 @@ function kris.init(mod)
   local isGen2 = GameVersion.generation(GameVersion.get()) == 2
 
   local PaletteFX = require("src.render.PaletteFX")
-  -- meta.json is read with the mod's own reader, so no network permission. -Elvie
   local scanMods = require("mods.crystal.scanMods")
+  -- meta.json is read with the mod's own reader, so no network permission. -Elvie
   local Json = require("mods.crystal.json")
   local originalSpriteObp = PaletteFX.spriteObp
   local advancedPack = assert(PaletteFX.gbcPack())
@@ -75,6 +75,40 @@ function kris.init(mod)
     table.insert(byCharacter[character], entry)
   end
 
+
+  local function addPack(modpack)
+    local key = modpack.name
+    local meta = modpack.meta
+    local assets = modpack.assets
+    local label = meta.packLabel or key:upper()
+    local character = (type(meta.character) == "string" and meta.character ~= "")
+      and meta.character or label
+
+    local back = assets.backSprite
+    if back then
+      battleSpriteVariants[key] = back
+      local entry = {label = label, key = key}
+      table.insert(battleChoices, entry)
+      addToCharacter(battleFoldersByCharacter, character, entry)
+    end
+
+    local front = assets.frontSprite
+    if front then
+      frontSpriteVariants[key] = front
+      local entry = {label = label, key = key}
+      table.insert(frontChoices, entry)
+      addToCharacter(frontFoldersByCharacter, character, entry)
+    end
+  end
+
+  for _, pack in ipairs(scanMods.getPacks(mod, SPRITES_DIR)) do
+    addPack(pack)
+  end
+
+  --[[
+
+  -- Old loop. Commented for now while debuggin new loop. -dgray
+
   for _, key in ipairs(mod.assets:list(SPRITES_DIR)) do
     local info = mod.assets:info(SPRITES_DIR .. "/" .. key)
     if info and info.type == "directory" then
@@ -102,6 +136,7 @@ function kris.init(mod)
       end
     end
   end
+  --]]
 
   local function sanitizeKey(s)
     return (s:gsub("%W", "_"))

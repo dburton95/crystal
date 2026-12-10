@@ -17,17 +17,4 @@ return function(mod)
   -- the LENS screen, with the credits page that was T. KRIS -Elvie
   lens.init(mod, cfg.lens)
 
-
-  --debugging code for scanMods
-  local modpacks = scanMods.getPacks(mod, "assets/sprites")
-  for _, pack in ipairs(modpacks) do
-    print(pack.name)
-    for slotName, slot in pairs(pack.assets) do
-      for mode, variant in pairs(slot) do
-        print("  ", slotName, mode, variant.path, variant.trueColor)
-      end
-    end
-  end
-
-
 end
