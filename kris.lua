@@ -467,15 +467,15 @@ function kris.init(mod)
   end
 
   -- Overworld sprite files and colours, resolved per file through the
-  -- character's folders (the front sprite's folder first), then Crystal's
-  -- stock assets. Rebuilt whenever the choice changes. -Elvie
+  -- character's folders (the front sprite's folder first), then the game's own assets.
+  -- Rebuilt whenever the choice changes. -Elvie
   -- --------------------------------------------------
   local OVERWORLD_FILES = {
-    walk = { "overworldWalk.png", "assets/overworld/crystalPlayer.png" },
-    bike = { "overworldBike.png", "assets/overworld/crystalBike.png" },
-    fishSide = { "overworldFishSide.png", "assets/overworld/crystalFishSide.png" },
-    fishFront = { "overworldFishFront.png", "assets/overworld/crystalFishFront.png" },
-    fishBack = { "overworldFishBack.png", "assets/overworld/crystalFishBack.png" },
+    walk = "player",
+    bike = "bike",
+    fishSide = "fishSide",
+    fishFront = "fishFront",
+    fishBack = "fishBack",
   }
 
   local serial = 0
@@ -483,15 +483,16 @@ function kris.init(mod)
     local character = mod.options:get("character")
     local chain = chainFor(character, resolveFrontKey(character))
     local state = { files = {}, colors = DEFAULT_CRYSTAL_COLORS }
-    for name, pair in pairs(OVERWORLD_FILES) do
+    for name, slotName in pairs(OVERWORLD_FILES) do
       for _, key in ipairs(chain) do
-        local variant = state.files[name] == nil and fileVariant(key, pair[1], false)
+        local pack = packs[key]
+        local slot = pack and pack.assets[slotName]
+        local variant = state.files[name] == nil and slot and slot.dmg
         if variant then state.files[name] = mod.assets:path(variant.path) end
       end
-      state.files[name] = state.files[name] or mod.assets:path(pair[2])
     end
     for i = #chain, 1, -1 do
-      local colors = overworldMeta and overworldMeta.overworldColors
+      local colors = packs[chain[i]] and packs[chain[i]].meta.overworldColors
       if isColorTable(colors) then state.colors = colors end
     end
     serial = serial + 1
@@ -553,8 +554,13 @@ function kris.init(mod)
       renderers = { serial = serial }
     end
     if renderers[kind] == nil then
+      local playerFile = overworldMeta.player
+      local colorMode = mod.options.get("colorMode")
       local def = { id = kind == "bike" and "SPRITE_RED_BIKE" or "SPRITE_RED", image = overworld.files[kind],
         frames = 6, walker = true, trueColor = false, paletteSource = "PLAYER_PALETTE" }
+      if overworldMeta and overworldMeta.player.fullColor then
+        
+      end
       local ok, r = pcall(SpriteRenderer.new, def, "player")
       if ok and r and isGen2 then r:setObjPalette(overworld.colors, overworld.group) end
       renderers[kind] = ok and r or false
