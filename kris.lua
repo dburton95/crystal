@@ -58,6 +58,7 @@ function kris.init(mod)
   local frontSpriteVariants = {}
   local battleChoices = {}
   local frontChoices = {}
+  local packs = {}
 
   -- Groups folders by an optional "character" field in meta.json, so the
   -- options menu can offer "pick a character, then pick that character's
@@ -74,7 +75,6 @@ function kris.init(mod)
     byCharacter[character] = byCharacter[character] or {}
     table.insert(byCharacter[character], entry)
   end
-
 
   local function addPack(modpack)
     local key = modpack.name
@@ -99,8 +99,9 @@ function kris.init(mod)
       table.insert(frontChoices, entry)
       addToCharacter(frontFoldersByCharacter, character, entry)
     end
+    packs[key] = modpack
   end
-
+  
   for _, pack in ipairs(scanMods.getPacks(mod, SPRITES_DIR)) do
     addPack(pack)
   end
@@ -438,7 +439,7 @@ function kris.init(mod)
   end
 
   local overworldKey = resolveFrontKey(mod.options:get("character"))
-  local overworldMeta = readMeta(overworldKey)
+  local overworldMeta = (packs[overworldKey] and packs[overworldKey].meta) or {}
 
   local nameChoices = isNonEmptyStringArray(overworldMeta.nameChoices)
     and overworldMeta.nameChoices or DEFAULT_NAME_CHOICES
@@ -857,10 +858,7 @@ function kris.init(mod)
       local character = mod.options:get("character")
       local portraitVariant, frontVariant
       for _, key in ipairs(chainFor(character, resolveFrontKey(character))) do
-        local dedicatedDmg = fileVariant(key, "trainerCard.png", false)
-        local dedicatedColor = fileVariant(key, "trainerCardColor.png", true)
-        local dedicated = (dedicatedDmg or dedicatedColor)
-          and { dmg = dedicatedDmg or dedicatedColor, fullColor = dedicatedColor or dedicatedDmg }
+        local dedicated = packs[key] and packs[key].assets.card
         portraitVariant = portraitVariant or (dedicated and dedicated[colorMode])
         frontVariant = frontVariant or (frontSpriteVariants[key] and frontSpriteVariants[key][colorMode])
       end
@@ -1085,7 +1083,7 @@ function kris.init(mod)
       for _, entry in ipairs(foldersOf[character.key] or {}) do
         local label = entry.label == character.key and entry.label or (character.key .. ": " .. entry.label)
         out[#out + 1] = " " .. label
-        local credit = provided[entry.key] and provided[entry.key].look.credit or readMeta(entry.key).credit
+        local credit = (provided[entry.key] and provided[entry.key].look.credit) or (packs[entry.key] and packs[entry.key].meta.credit)
         if type(credit) == "string" then credit = { credit } end
         for _, line in ipairs(type(credit) == "table" and credit or {}) do
           if type(line) == "string" and line ~= "" then out[#out + 1] = "  " .. line end
