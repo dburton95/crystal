@@ -592,7 +592,12 @@ function kris.init(mod)
       self.bikeSprite = (s2 and rendererFor("bike")) or s2
       if fish then
         local f = overworld.files
-        self.fishTiles = { down = f.fishFront, up = f.fishBack, left = f.fishSide, right = f.fishSide }
+        self.fishTiles = { 
+          down = f.fishFront or fish.down, 
+          up = f.fishBack or fish.up, 
+          left = f.fishSide or fish.left, 
+          right = f.fishSide or fish.right
+        }
       end
       local ok, err = pcall(originalDraw, self, ...)
       self.sprite, self.bikeSprite, self.fishTiles = s1, s2, fish

@@ -3,7 +3,7 @@
   "character": "KRIS",
   "nameChoices": ["KRIS", "AMANDA", "JUANA", "JODI"],
   "genderMode": "girl",
-  "overworldColors": [[255, 255, 255], [255, 173, 99], [1, 99, 198], [0, 0, 0]],
+  "overworldColors": [[255, 255, 255], [255, 0, 0], [1, 99, 198], [0, 0, 0]],
   "backSprite": {"dmg": "back.png", "fullColor": "backColor.png"},
   "frontSprite": {"dmg": "front.png", "fullColor": "frontColor.png"},
   "player": {"dmg": "crystalPlayer.png", "fullColor": "crystalPlayerColor.png"},
