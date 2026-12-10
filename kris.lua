@@ -752,14 +752,15 @@ function kris.init(mod)
     local chain = chainFor(character, selected)
     -- he, she or they in the lines about the rival, by the look's
     -- genderMode (rival_text.lua, shared with Emerald Lens) -Elvie
-    local rivalMeta = readMeta(selected)
+    local rivalMeta = (packs[selected] and packs[selected].meta) or {}
     local rivalGender = VALID_GENDER_MODES[rivalMeta.genderMode] and rivalMeta.genderMode or DEFAULT_GENDER_MODE
     require("mods.crystal.rival_text").apply(data, isGen2 and 2 or 1, rivalGender, setField)
     local colorMode = mod.options:get("colorMode")
     local function pic(name)
       for _, key in ipairs(chain) do
-        local dmg, color = fileVariant(key, name .. ".png", false), fileVariant(key, name .. "Color.png", true)
-        local variant = (dmg or color) and ({ dmg = dmg or color, fullColor = color or dmg })[colorMode]
+        local pack = packs[key]
+        local slot = pack and pack.assets[name]
+        local variant = slot and slot[colorMode]
         if variant then return variant end
       end
       for _, key in ipairs(chain) do
@@ -780,11 +781,15 @@ function kris.init(mod)
     local sprites = isGen2 and data.gen2Sprites or data.sprites
     local sprite = type(sprites) == "table" and sprites[RIVAL_SPRITE]
     local walk
-    for _, key in ipairs(chain) do walk = walk or fileVariant(key, "overworldWalk.png", false) end
+    for _, key in ipairs(chain) do
+      local pack = packs[key]
+      local slot = pack and pack.assets.player
+      walk = walk or (slot and slot.dmg)
+    end
     if type(sprite) == "table" and walk then
       rivalColors = DEFAULT_CRYSTAL_COLORS
       for i = #chain, 1, -1 do
-        local colors = readMeta(chain[i]).overworldColors
+        local colors = packs[chain[i]] and packs[chain[i]].meta.overworldColors
         if isColorTable(colors) then rivalColors = colors end
       end
       setField(sprite, "image", mod.assets:path(walk.path))

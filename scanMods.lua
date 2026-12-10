@@ -19,7 +19,10 @@ local function buildAssetPaths(mod, modpack)
         "fishFront",
         "fishBack",
         "fishSide",
-        "card"
+        "card",
+        "rivalEarly",
+        "rivalLate",
+        "rivalChampion"
     }
     local assetPaths = {}
     for _, asset in ipairs(assetNames) do
