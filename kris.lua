@@ -491,7 +491,7 @@ function kris.init(mod)
       state.files[name] = state.files[name] or mod.assets:path(pair[2])
     end
     for i = #chain, 1, -1 do
-      local colors = readMeta(chain[i]).overworldColors
+      local colors = overworldMeta and overworldMeta.overworldColors
       if isColorTable(colors) then state.colors = colors end
     end
     serial = serial + 1
