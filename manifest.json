@@ -16,6 +16,17 @@
   "permissions": [
     "engine_internals"
   ],
+  "optional_imports": [
+    {
+      "id": "looks",
+      "name": "Look pack (.zip)",
+      "file": "looks.zip",
+      "verify": "mod",
+      "extensions": [".zip"],
+      "max_size": 67108864,
+      "description": "A .zip of sprite folders, laid out like assets/sprites (one folder per look). They show up in the options next to the built-in ones and stay when the mod updates. Import another zip to add more; remove the import to clear them all."
+    }
+  ],
   "description": "A simple sprite replacement for trainer Red to look like Crystal from pokemon Crystal Version",
   "github": "dburton95/crystal",
   "games": ["gen1", "gold", "silver", "crystal"]
