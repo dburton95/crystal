@@ -1,4 +1,9 @@
 return function(mod)
+  -- looks imported as a zip from the launcher, before anything reads
+  -- assets/sprites -Elvie
+  local okPacks, packsErr = pcall(function() require("mods.crystal.lookpacks").install(mod) end)
+  if not okPacks and mod.log then mod.log:warn("look packs: %s", tostring(packsErr)) end
+
   local kris = require("mods.crystal.kris")
   local girlMode = require("mods.crystal.girlMode")
   local nbMode = require("mods.crystal.nbMode")
