@@ -58,7 +58,10 @@ function kris.init(mod)
     local key = modpack.name
     local meta = modpack.meta
     local assets = modpack.assets
-    local label = meta.packLabel or key:upper()
+    -- "label" is what packs used before "packLabel"; anything but text
+    -- falls back to the folder name, since labels are sorted -Elvie
+    local function text(v) return type(v) == "string" and v ~= "" and v or nil end
+    local label = text(meta.packLabel) or text(meta.label) or key:upper()
     local character = (type(meta.character) == "string" and meta.character ~= "")
       and meta.character or label
 
@@ -499,13 +502,8 @@ function kris.init(mod)
       renderers = { serial = serial }
     end
     if renderers[kind] == nil then
-      local playerFile = overworldMeta.player
-      local colorMode = mod.options.get("colorMode")
       local def = { id = kind == "bike" and "SPRITE_RED_BIKE" or "SPRITE_RED", image = overworld.files[kind],
         frames = 6, walker = true, trueColor = false, paletteSource = "PLAYER_PALETTE" }
-      if overworldMeta and overworldMeta.player.fullColor then
-        
-      end
       local ok, r = pcall(SpriteRenderer.new, def, "player")
       if ok and r and isGen2 then r:setObjPalette(overworld.colors, overworld.group) end
       renderers[kind] = ok and r or false
