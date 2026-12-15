@@ -6,6 +6,13 @@ local function getPackInfo(mod, modpack)
     if mod.assets:info(metaPath) then
         local validated, meta = pcall(Json.decode, mod:read(metaPath))
         if validated and type(meta) == "table" then return meta end
+        if mod.log then
+            if validated == false then
+                mod.log:warn("%s isn't valid JSON, so its settings are ignored: %s", metaPath, tostring(meta))
+            elseif validated and type(meta) ~= "table" then
+                mod.log:warn("%s should be a JSON object ({ ... }), so its settings are ignored", metaPath)
+            end
+        end
     end
     return {}
 end
