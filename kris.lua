@@ -656,8 +656,8 @@ function kris.init(mod)
         pack.id = importedMod.id .. "/" .. pack.name
         addPack(pack)
       end
-      overworld = resolveOverworld()
       sortLists()
+      overworld = resolveOverworld()
       mod.options:define(buildRows())
       rivalChanged()
       notifyProviders()
