@@ -18,7 +18,7 @@ Seven more looks for Kris by Elvie, as their own sprite pack mod:
 * **ROCKET B** and **ROCKET B ZOOM**
 * **SYGNA** and **SYGNA ZOOM**
 
-**Download:** _link coming soon_
+**Download:** [Download from Weeb's Web](https://weebsweb.com/gen1recomp/downloads/elvie-1.0.zip)
 
 To install it, import the zip in the launcher like any other mod, and turn it on alongside Crystal Lens. The looks show up under **KRIS** in the options, next to the built-in ones. It's also a good example to copy if you want to [make your own sprite pack mod](#make-a-sprite-pack-mod).
 
