@@ -595,13 +595,14 @@ function kris.init(mod)
         pcall(provider.configure, provider == current and key or nil)
       end
     end
-    -- the picked look's gender, for the text after a restart (see
-    -- PROVIDED_GENDER above); gone again with this mod's own look -Elvie
-    local look = key and provided[key] and provided[key].look
+    local pickedKey = resolveFrontKey(mod.options:get("character"))
+    local mode = (provided[pickedKey] and provided[pickedKey].look.genderMode) or (packs[pickedKey] and packs[pickedKey].meta.genderMode)
+    -- the picked from either look or modpack gender, for the text after a restart (see
+    -- PROVIDED_GENDER above); gone again with this mod's own look -Elvie + dgray
     if not cache then return end
-    if look and VALID_GENDER_MODES[look.genderMode] then
+    if VALID_GENDER_MODES[mode] then
       pcall(cache.write, cache, PROVIDED_GENDER,
-        key .. "\n" .. tostring(mod.options:get("character")) .. "\n" .. look.genderMode)
+        pickedKey .. "\n" .. tostring(mod.options:get("character")) .. "\n" .. mode)
     else
       pcall(cache.delete, cache, PROVIDED_GENDER)
     end
@@ -639,13 +640,12 @@ function kris.init(mod)
     end,
   }
 
-  --[[registerMod
+  --[[registerModpacks
   Separate export for the modpack import system
   Lens builds assets where packs just reads data from a json
   and uses the assets provided. --Dgray
 
-  Gender mode and overworld sprites still need a game restart
-  to work.
+  Gender mode still needs a game restart to work.
   ]]
   mod.exports.packs = {
     version = 1,
@@ -656,9 +656,11 @@ function kris.init(mod)
         pack.id = importedMod.id .. "/" .. pack.name
         addPack(pack)
       end
+      overworld = resolveOverworld()
       sortLists()
       mod.options:define(buildRows())
       rivalChanged()
+      notifyProviders()
       return true
     end
   }
