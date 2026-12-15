@@ -63,7 +63,7 @@ local function buildAssetPaths(mod, modpack)
             for k = 1, 2 do
                 local assetPath = names[k] and modpack.path .. "/" .. names[k]
                 if assetPath and not slot[mode] and mod.assets:info(assetPath) then
-                    slot[mode] = {path = assetPath, trueColor = mode == "fullColor"}
+                    slot[mode] = {path = mod.assets:path(assetPath), trueColor = mode == "fullColor"}
                 end
             end
         end

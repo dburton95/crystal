@@ -74,6 +74,14 @@ function kris.init(mod)
       local entry = {label = label, key = key}
       table.insert(battleChoices, entry)
       addToCharacter(battleFoldersByCharacter, character, entry)
+      
+      --sprite scaling
+      for colorMode, variant in pairs(back) do
+        mod.content.battle_sprite_scales:register(key .. "_" .. colorMode, {
+        path = variant.path,
+        scale = 1.0,
+        })
+      end
     end
 
     local front = assets.frontSprite
@@ -197,11 +205,11 @@ function kris.init(mod)
     local character = mod.options:get("character")
     local selected = resolveFrontKey(character)
     local variant = selected and frontSpriteVariants[selected] and frontSpriteVariants[selected]["dmg"]
-    if variant then return mod.assets:path(variant.path) end
+    if variant then return variant.path end
     local fallbackKey = frontChoices[1] and frontChoices[1].key
     local fallbackVariant = fallbackKey and frontSpriteVariants[fallbackKey]
       and frontSpriteVariants[fallbackKey]["dmg"]
-    return fallbackVariant and mod.assets:path(fallbackVariant.path) or nil
+    return fallbackVariant and fallbackVariant.path or nil
   end
 
   -- Define mod options
@@ -328,23 +336,13 @@ function kris.init(mod)
 
     if variant then
       ctx.trueColor = variant.trueColor
-      return mod.assets:path(variant.path)
+      return variant.path
 
     end
     return path
   end)
 
-  -- Scale sprite
-  -- ---------------------------------------------------
-  for label, colorModes in pairs(battleSpriteVariants) do
-    for colorMode, asset in pairs(colorModes) do
-      local labelId = label .. "_" .. colorMode
-      mod.content.battle_sprite_scales:register(labelId, {
-        path = mod.assets:path(asset.path),
-	scale = 1.0,
-      })
-    end
-  end
+
   
 
   -- Recoloring the "advanced" color palette
@@ -440,7 +438,7 @@ function kris.init(mod)
         local pack = packs[key]
         local slot = pack and pack.assets[slotName]
         local variant = state.files[name] == nil and slot and slot.dmg
-        if variant then state.files[name] = mod.assets:path(variant.path) end
+        if variant then state.files[name] = variant.path end
       end
     end
     for i = #chain, 1, -1 do
@@ -746,7 +744,7 @@ function kris.init(mod)
       local record = type(records) == "table" and records[pair[1]]
       local variant = pic(pair[2])
       if type(record) == "table" and variant then
-        setField(record, "pic", mod.assets:path(variant.path))
+        setField(record, "pic", variant.path)
         setField(record, "trueColor", variant.trueColor and true or false)
       end
     end
@@ -764,7 +762,7 @@ function kris.init(mod)
         local colors = packs[chain[i]] and packs[chain[i]].meta.overworldColors
         if isColorTable(colors) then rivalColors = colors end
       end
-      setField(sprite, "image", mod.assets:path(walk.path))
+      setField(sprite, "image", walk.path)
       setField(sprite, "trueColor", false)
       setField(sprite, "paletteSource", "RIVAL_PALETTE")
     end
@@ -852,6 +850,15 @@ function kris.init(mod)
       end
       portraitVariant = portraitVariant or frontVariant
 
+      local portraitImage
+        if portraitVariant then
+          local ok, img = pcall(love.graphics.newImage, portraitVariant.path)
+          if ok then
+            img:setFilter("nearest", "nearest")
+            portraitImage = img
+          end
+        end
+
       -- another mod's look: its card portrait, already fitted to the box -Elvie
       local current, currentKey = providerNow()
       local providedCard
@@ -870,8 +877,7 @@ function kris.init(mod)
           love.graphics.draw(providedCard, x, y)
           return
         end
-        if not portraitVariant then return end
-        local image = mod.assets:image(portraitVariant.path)
+        local image = portraitImage
         if not image then return end
         local iw, ih = image:getDimensions()
         local boxX, boxY, boxW, boxH = 14 * 8, 1 * 8, 40, 56
@@ -1049,11 +1055,11 @@ function kris.init(mod)
     local pic, walk, colors
     for _, key in ipairs(chain) do
       local v = variants[key] and variants[key].fullColor
-      pic = pic or (v and mod.assets:path(v.path))
+      pic = pic or (v and v.path)
       local pack = packs[key]
       local slot = pack and pack.assets.player
       local w = slot and slot.dmg
-      walk = walk or (w and mod.assets:path(w.path))
+      walk = walk or (w and w.path)
     end
     if rival then
       colors = rivalColors
