@@ -55,13 +55,13 @@ function kris.init(mod)
   end
 
   local function addPack(modpack)
-    local key = modpack.name
+    local key = modpack.id
     local meta = modpack.meta
     local assets = modpack.assets
     -- "label" is what packs used before "packLabel"; anything but text
     -- falls back to the folder name, since labels are sorted -Elvie
     local function text(v) return type(v) == "string" and v ~= "" and v or nil end
-    local label = text(meta.packLabel) or text(meta.label) or key:upper()
+    local label = text(meta.packLabel) or text(meta.label) or modpack.name:upper()
     local character = (type(meta.character) == "string" and meta.character ~= "")
       and meta.character or label
 
@@ -84,6 +84,7 @@ function kris.init(mod)
   end
   
   for _, pack in ipairs(scanMods.getPacks(mod, SPRITES_DIR)) do
+    pack.id = pack.name
     addPack(pack)
   end
 
@@ -636,6 +637,17 @@ function kris.init(mod)
       return true
     end,
   }
+
+  --[[
+  Separate export for the modpack import system
+  Lens builds assets where packs just reads data from a json
+  and uses the assets provided. --Dgray
+  
+  mod.exports.packs = {
+    version = 1,
+    
+  }
+  ]]
 
   -- The rival
   -- The rival's battle pics and walking sprite, written into the game's
