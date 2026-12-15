@@ -1,7 +1,7 @@
 {
   "id": "crystal",
   "name": "Crystal",
-  "version": "2.2.1",
+  "version": "3.0.0",
   "api": 2,
   "entry": "main.lua",
   "profile": "content",
@@ -29,5 +29,5 @@
   ],
   "description": "A simple sprite replacement for trainer Red to look like Crystal from pokemon Crystal Version",
   "github": "dburton95/crystal",
-  "games": ["gen1", "gold", "silver", "crystal"]
+  "games": ["gen1", "gen2"]
 }
