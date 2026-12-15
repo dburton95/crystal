@@ -56,6 +56,9 @@ function kris.init(mod)
 
   local function addPack(modpack)
     local key = modpack.id
+    if packs[key] then
+      return false
+    end
     local meta = modpack.meta
     local assets = modpack.assets
     -- "label" is what packs used before "packLabel"; anything but text
@@ -638,16 +641,30 @@ function kris.init(mod)
     end,
   }
 
-  --[[
+  --[[registerMod
   Separate export for the modpack import system
   Lens builds assets where packs just reads data from a json
   and uses the assets provided. --Dgray
-  
+
+  Gender mode and overworld sprites still need a game restart
+  to work.
+  ]]
   mod.exports.packs = {
     version = 1,
-    
+    registerModpacks = function(importedMod)
+      if type(importedMod) ~= "table" or type(importedMod.id) ~= "string" then return false end
+      local modPacks = scanMods.getPacks(importedMod, SPRITES_DIR)
+      for _, pack in ipairs(modPacks) do
+        pack.id = importedMod.id .. "/" .. pack.name
+        addPack(pack)
+      end
+      sortLists()
+      mod.options:define(buildRows())
+      rivalChanged()
+      return true
+    end
   }
-  ]]
+  
 
   -- The rival
   -- The rival's battle pics and walking sprite, written into the game's
