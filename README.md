@@ -23,6 +23,14 @@
 * Your meta.json needs to have a single key defined. This is the name that will appear in the options menu.
 * Your meta.json can also optionally set a `character` key, grouping several folders together as variants of one character (e.g. a default look and a separate battle-only look). Folders sharing the same `character` value show up under one **CHARACTER** entry in the options menu, with their own `label`s as the sub-choice between them. A folder that doesn't set `character` is treated as its own standalone, single-variant character -- exactly how every folder already works today, so this is fully backward compatible with existing sprite packs.
 
+### Importing sprites from a zip
+Putting folders in `assets/sprites` by hand isn't possible on a phone, and an update replaces the mod's folder. Instead, zip up one or more sprite folders and import the zip from the launcher: open Crystal Lens in the mod menu and pick the zip for **Look pack (.zip)**. Next time the game starts, they show up in the options next to the built-in ones.
+* Inside the zip, the folders are laid out the same as `assets/sprites`, one per look. They can sit a few folders down (a zip of `assets/sprites` works), and a zip of just one look's files is fine too. A folder counts when it has a `meta.json` or sprites with the usual names.
+* The launcher keeps the import when the mod updates, and the mod keeps its own copy of every zip you've imported, so they stay.
+* To add more, import another zip. Its folders join the ones you have, and where two zips have a folder with the same name, the newer one wins. An imported folder also wins over a built-in one with the same name.
+* To clear them all, remove the import in the launcher.
+* A zip can be up to 64 MiB.
+
 ### Example meta.json file
 A standalone character, with no other variants:
 ```
